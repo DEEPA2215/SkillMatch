@@ -1,5 +1,5 @@
 
-name: SkillMatch CI Pipeline
+name: SkillMatch CI/CD Pipeline
 
 on:
   push:
@@ -9,11 +9,13 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
+
+  test:
+    name: Test
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Setup Python
@@ -26,9 +28,33 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Check Python Files
+      - name: Test Python Files
         run: |
           python -m compileall -q app.py src
 
-      - name: CI Completed
-        run: echo "SkillMatch CI Pipeline Successful!"
+  build:
+    name: Build
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Verify Project Files
+        run: |
+          test -f app.py
+          test -f requirements.txt
+          test -f models/skillmatch_model_v2.pkl
+
+      - name: Build Completed
+        run: echo "SkillMatch Build Successful!"
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deployment Status
+        run: echo "Deployment is handled by Streamlit Community Cloud."
